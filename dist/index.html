@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fracture</title>
+  <meta name="description" content="Chop breaks, write hooks in key and arrange tracks in your browser.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=5">
+</head>
+<body>
+<svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M4 12a5 5 0 0 1 5-5h9m-3-3 3 3-3 3M20 12a5 5 0 0 1-5 5H6m3 3-3-3 3-3"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 5 5 5-5 5m5-5H10a6 6 0 0 0 0 12h3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 17v3h16v-3"/></symbol>
+  <symbol id="i-sounds" viewBox="0 0 24 24"><path d="M4 9v6M8 6v12M12 3v18M16 7v10M20 10v4"/></symbol>
+  <symbol id="i-mix" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16"/><rect x="3.5" y="13" width="5" height="3" rx="1" fill="currentColor"/><rect x="9.5" y="7" width="5" height="3" rx="1" fill="currentColor"/><rect x="15.5" y="11" width="5" height="3" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M6 8 3 12l3 4M18 8l3 4-3 4"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.5M12 17h.01"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4.5 4.5L12 4l4.5 4.5M4 16v4h16v-4"/></symbol>
+</defs></svg>
+
+<header class="bar">
+  <div class="brand" aria-label="Fracture"><span class="brand-mark" aria-hidden="true"></span>fracture</div>
+  <button id="session-button" class="session-button" type="button" aria-haspopup="menu"><span id="session-name">Loading…</span><svg class="icon"><use href="#i-down"/></svg></button>
+  <div class="transport" role="group" aria-label="Transport">
+    <button id="play" class="play" type="button" title="Play or stop (Space)" aria-label="Play"><svg class="icon"><use href="#i-play"/></svg></button>
+    <button id="stop" class="ghost-icon" type="button" title="Back to the start (Home)" aria-label="Back to the start"><svg class="icon"><use href="#i-stop"/></svg></button>
+    <button id="loop" class="ghost-icon" type="button" title="Loop (L)" aria-label="Loop" aria-pressed="false"><svg class="icon"><use href="#i-loop"/></svg></button>
+  </div>
+  <div class="clock" aria-live="off"><strong id="clock-bar">1.1</strong><span id="clock-time">0:00.0</span></div>
+  <label class="tempo" title="Tempo">
+    <input id="bpm" type="number" min="40" max="320" step="1" value="170" aria-label="Tempo in beats per minute"><span>bpm</span>
+  </label>
+  <button id="key-button" class="key-button" type="button" title="Key of the song">C major</button>
+  <canvas id="meter" class="meter" aria-hidden="true"></canvas>
+  <div class="bar-spacer"></div>
+  <span id="save-state" class="save-state" role="status"></span>
+  <button id="undo" class="ghost-icon" type="button" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="icon"><use href="#i-undo"/></svg></button>
+  <button id="redo" class="ghost-icon" type="button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg class="icon"><use href="#i-redo"/></svg></button>
+  <button id="sounds-toggle" class="tab-button" type="button" aria-pressed="false"><svg class="icon"><use href="#i-sounds"/></svg>Sounds</button>
+  <button id="mix-toggle" class="tab-button" type="button" aria-pressed="false"><svg class="icon"><use href="#i-mix"/></svg>Mix</button>
+  <button id="help-button" class="ghost-icon" type="button" title="Shortcuts" aria-label="Shortcuts"><svg class="icon"><use href="#i-help"/></svg></button>
+  <button id="export" class="primary" type="button"><svg class="icon"><use href="#i-export"/></svg>Export WAV</button>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main class="studio" id="studio">
+  <section class="arrange" aria-label="Arrangement">
+    <div class="scroller" id="scroller">
+      <div class="canvas" id="canvas">
+        <div class="corner" id="corner"></div>
+        <div class="top" id="top">
+          <div class="row-sections" id="sections"></div>
+          <div class="row-chords" id="chords"></div>
+          <div class="row-ruler" id="ruler"></div>
+        </div>
+        <div class="heads" id="heads"></div>
+        <div class="lanes" id="lanes"></div>
+      </div>
+    </div>
+    <div class="arrange-foot">
+      <button id="add-track" class="text-button" type="button"><svg class="icon"><use href="#i-plus"/></svg>Add track</button>
+      <span id="arrange-info" class="quiet"></span>
+      <div class="foot-tools">
+        <label>Snap <select id="snap"><option value="0.25">1/16</option><option value="0.5">1/8</option><option value="1">Beat</option><option value="4" selected>Bar</option></select></label>
+        <label>Length <input id="song-bars" type="number" min="4" max="512" step="1" value="32"> bars</label>
+        <label class="zoom">Zoom <input id="zoom" type="range" min="4" max="48" step="1" value="14" aria-label="Timeline zoom"></label>
+        <button id="fit" class="text-button" type="button">Fit</button>
+      </div>
+    </div>
+  </section>
+  <div class="splitter" id="splitter" role="separator" aria-orientation="horizontal" aria-label="Resize editor" tabindex="0"></div>
+  <section class="editor" id="editor" aria-label="Editor"></section>
+  <aside class="drawer" id="sounds-drawer" aria-label="Sounds" hidden></aside>
+  <aside class="drawer drawer-right" id="mix-drawer" aria-label="Mix" hidden></aside>
+</main>
+
+<div id="toast" class="toast" role="status"></div>
+<input id="upload" type="file" accept="audio/*,.flac,.aiff,.aif" multiple hidden>
+<input id="project-file" type="file" accept=".json,application/json" hidden>
+
+<dialog id="export-dialog" class="dialog">
+  <h2>Export WAV</h2>
+  <p id="export-message">Renders the whole song as a stereo WAV at 44.1 kHz.</p>
+  <div class="dialog-row" id="export-options">
+    <label><input type="radio" name="export-range" value="song" checked> Whole song</label>
+    <label><input type="radio" name="export-range" value="loop"> Loop region only</label>
+  </div>
+  <progress id="export-progress" hidden></progress>
+  <div class="dialog-actions"><button type="button" class="text-button" id="export-cancel">Cancel</button><button type="button" class="primary" id="export-go">Export</button></div>
+</dialog>
+
+<dialog id="help-dialog" class="dialog help">
+  <h2>Shortcuts</h2>
+  <dl class="shortcuts">
+    <dt>Space</dt><dd>Play or stop. Stopping returns to where you started.</dd>
+    <dt>L</dt><dd>Loop on or off. Drag on the ruler to set the loop.</dd>
+    <dt>Click a section</dt><dd>Loop that section.</dd>
+    <dt>Double-click a lane</dt><dd>New clip on that track.</dd>
+    <dt>Alt-drag a clip</dt><dd>Copy it.</dd>
+    <dt>Ctrl+D</dt><dd>Duplicate the selected clips, or the selected notes.</dd>
+    <dt>Delete</dt><dd>Remove what is selected.</dd>
+    <dt>Ctrl+Z / Ctrl+Shift+Z</dt><dd>Undo and redo.</dd>
+    <dt>Record</dt><dd>Loops the open clip and writes what you play on your keyboard into it. Click it again, or stop, to finish.</dd>
+    <dt>Q W E R T Y U I, A S D F G H J K</dt><dd>Play slices 1–16 in the chop editor.</dd>
+    <dt>A S D F G H J K L</dt><dd>Play notes of the key in the piano roll. Z and X change octave.</dd>
+    <dt>↑ ↓ in the piano roll</dt><dd>Move selected notes up or down the scale. Shift moves by octaves.</dd>
+  </dl>
+  <p class="quiet">No samples ship with Fracture: bring in your own breaks from Sounds. The piano is Alexander Holm’s <a href="https://github.com/Tonejs/audio/blob/master/salamander/README" target="_blank" rel="noreferrer">Salamander Grand Piano</a> (CC BY 3.0), downloaded by <code>tools/fetch_piano.py</code>. The interface uses Bricolage Grotesque (SIL Open Font License).</p>
+  <div class="dialog-actions"><button type="button" class="primary" id="help-close">Close</button></div>
+</dialog>
+
+<script type="module" src="/js/app.js?v=5"></script>
+</body>
+</html>

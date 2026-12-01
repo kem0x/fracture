@@ -1,0 +1,13 @@
+services:
+  fracture:
+    build: .
+    ports:
+      - "127.0.0.1:7862:7862"     # change to "7862:7862" to open it to your network
+    volumes:
+      - ./data:/data
+    environment:
+      # Optional generation through ComfyUI (see README.md):
+      # FRACTURE_COMFY_URL: http://host.docker.internal:8188
+      # FRACTURE_COMFY_WORKFLOW: /data/workflow.json
+      FRACTURE_HOST: 0.0.0.0
+    restart: unless-stopped

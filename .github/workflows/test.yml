@@ -1,0 +1,22 @@
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: node --test
+      - run: python -m py_compile server.py tools/fetch_piano.py
+      - name: Server starts and saves a session
+        run: |
+          FRACTURE_DATA=$RUNNER_TEMP/data python server.py &
+          for i in $(seq 1 20); do curl -sf localhost:7862/api/library >/dev/null && break; sleep 0.5; done
+          curl -sf localhost:7862/ | grep -q '<title>'
+          curl -sf -X POST 'localhost:7862/api/project?session=ci' -H 'Content-Type: application/json' -d '{"version":2,"name":"CI","bpm":170,"tracks":[]}'
+          curl -sf 'localhost:7862/api/sessions' | grep -q '"ci"'

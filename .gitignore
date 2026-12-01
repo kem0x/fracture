@@ -1,0 +1,8 @@
+# Your sessions, history and audio
+data/
+# Downloaded by tools/fetch_piano.py; no samples are committed
+dist/instruments/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
