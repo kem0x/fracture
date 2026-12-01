@@ -5,6 +5,8 @@ rearrange and roll the slices on a step grid, write melodies and chords in key, 
 timeline, and export a WAV. Everything runs in the browser; a small Python server saves your
 sessions and keeps your audio library.
 
+![The arrangement with a hook open in the piano roll](docs/screenshots/arrange.png)
+
 No samples or songs ship with Fracture. Bring in your own breaks; the server makes a short
 synthesized break on first start so there is something to chop right away.
 
@@ -63,6 +65,14 @@ The server has no login. Keep it on your own machine or a network you trust.
   before overwriting it. If the server is unreachable, changes stay in the browser.
 
 The **?** button in the top bar lists all the keys.
+
+![A cut-up of the starter break in the chop editor](docs/screenshots/chops.png)
+
+![Choosing a chord for bar 11 from the chords in A minor](docs/screenshots/chords.png)
+
+![The mixer](docs/screenshots/mix.png)
+
+The screenshots show a demo session made only from the starter break and the built-in synths.
 
 ## Bringing in breaks
 

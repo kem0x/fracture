@@ -136,11 +136,10 @@ function showConflict(stamp) {
     conflict = false;
     if (action === 'keep') {app.serverStamp = stamp; saveRemote(); return;}
     try {
-      const presets = await api('/note-presets.json').catch(() => ({}));
       const remote = await api(projectUrl());
       history.undo.push(app.checkpoint());
       engine.stop();
-      setProject(migrate(remote, presets));
+      setProject(migrate(remote));
       app.serverStamp = remote.updatedAt || 0;
       unsaved = false;
       try {localStorage.setItem(storageKey, JSON.stringify(app.project));} catch {}
@@ -865,8 +864,7 @@ $('#project-file').onchange = async event => {
   event.target.value = '';
   if (!file) return;
   try {
-    const presets = await api('/note-presets.json').catch(() => ({}));
-    const data = migrate(JSON.parse(await file.text()), presets);
+    const data = migrate(JSON.parse(await file.text()));
     if (!data || !Array.isArray(data.tracks)) throw new Error('That file is not a Fracture project.');
     const snapshot = app.checkpoint();
     history.undo.push(snapshot);
@@ -1159,14 +1157,13 @@ async function init() {
     if (editorHeight) $('#studio').style.setProperty('--editor-h', editorHeight);
   } catch {}
   $('#zoom').value = Math.round(app.ui.zoom);
-  let remote = null, presets = {}, offline = false;
-  try {presets = await api('/note-presets.json');} catch {}
+  let remote = null, offline = false;
   try {remote = await api(projectUrl());} catch {offline = true;}
   let local = null, legacy = null;
   try {local = JSON.parse(localStorage.getItem(storageKey));} catch {}
   try {legacy = legacyKey && JSON.parse(localStorage.getItem(legacyKey));} catch {}
   app.serverStamp = remote?.updatedAt || 0;
-  let project = remote ? migrate(remote, presets) : null;
+  let project = remote ? migrate(remote) : null;
   let fromBrowser = false;
   if (local?.version === 2 && (!project || (local.updatedAt || 0) > (project.updatedAt || 0))) {
     project = repair(local);
@@ -1184,7 +1181,7 @@ async function init() {
   else if (fromBrowser) {setSaveState('Restored newer changes from this browser'); persist();}
   else setSaveState('Saved');
 
-  if (legacy && legacy.version === 1 && remote && !sameTracks(legacy, remote)) showLegacyBanner(legacy, presets);
+  if (legacy && legacy.version === 1 && remote && !sameTracks(legacy, remote)) showLegacyBanner(legacy);
 
   await loadSessions();
   reportProblems(await engine.prepare(app.project).catch(error => [error.message]));
@@ -1200,7 +1197,7 @@ function archiveLegacy() {
   } catch {}
 }
 
-function showLegacyBanner(legacy, presets) {
+function showLegacyBanner(legacy) {
   const banner = $('#banner');
   banner.hidden = false;
   banner.innerHTML = `<span>This browser still has an older copy of this session that is different from the one on the server.</span>
@@ -1211,7 +1208,7 @@ function showLegacyBanner(legacy, presets) {
     if (!action) return;
     if (action === 'open') {
       history.undo.push(app.checkpoint());
-      setProject(migrate(legacy, presets));
+      setProject(migrate(legacy));
       persist();
       app.refresh(['all']);
       engine.prepare(app.project).then(problems => {reportProblems(problems); app.refresh(['lanes']);});
